@@ -158,8 +158,8 @@ public class RegistryQueue<T> {
         }
 
         @Override
-        public Kind kind() {
-            return Kind.REFERENCE;
+        public Holder.Kind kind() {
+            return Holder.Kind.REFERENCE;
         }
 
         @Override
@@ -183,7 +183,7 @@ public class RegistryQueue<T> {
         @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
-            return obj instanceof Holder<?> h && h.kind() == Kind.REFERENCE && h.is((ResourceKey) this.id);
+            return obj instanceof Holder<?> h && h.kind() == Holder.Kind.REFERENCE && h.is((ResourceKey) this.id);
         }
 
         @Override
@@ -203,12 +203,15 @@ public class RegistryQueue<T> {
         public Holder<T> getDelegate() {
             initialize(false);
             var h = this.holder;
-            if (h instanceof RegistryQueue.RegEntryHolder<?> ro) {
-                return (Holder<T>) ro.getDelegate();
-            } else if (h != null) {
+            if (h != null) {
                 return h;
             }
-            return this;
+            return Holder.direct(value());
+        }
+
+        @Override
+        public Holder<T> asHolder() {
+            return getDelegate();
         }
     }
 }

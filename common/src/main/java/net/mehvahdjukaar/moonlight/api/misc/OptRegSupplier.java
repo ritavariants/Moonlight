@@ -58,6 +58,13 @@ public class OptRegSupplier<A> implements RegSupplier<A> {
 
     @Nullable
     @Override
+    public Holder<A> asHolder() {
+        Holder<A> h = holderSupplier.get();
+        return h != null ? h : Holder.direct(this.get());
+    }
+
+    @Nullable
+    @Override
     public A value() {
         return this.get();
     }
@@ -117,11 +124,11 @@ public class OptRegSupplier<A> implements RegSupplier<A> {
     }
 
     @Override
-    public Kind kind() {
+    public Holder.Kind kind() {
         if (isPresent()) {
             return holderSupplier.get().kind();
         }
-        return Kind.DIRECT;
+        return Holder.Kind.DIRECT;
     }
 
     @Override

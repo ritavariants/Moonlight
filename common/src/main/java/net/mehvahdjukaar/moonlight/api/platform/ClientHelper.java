@@ -31,7 +31,6 @@ import net.minecraft.client.particle.ParticleGroup;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.FluidRenderer;
@@ -207,7 +206,7 @@ public class ClientHelper {
     @FunctionalInterface
     public interface PictureInPictureEvent {
         <T extends PictureInPictureRenderState> void register(
-                Class<T> stateClass, Function<MultiBufferSource.BufferSource, PictureInPictureRenderer<T>> factory);
+                Class<T> stateClass, Supplier<PictureInPictureRenderer<T>> factory);
     }
 
     @PlatformImpl

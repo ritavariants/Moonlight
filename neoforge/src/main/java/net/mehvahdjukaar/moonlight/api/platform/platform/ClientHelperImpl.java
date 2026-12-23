@@ -18,7 +18,6 @@ import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -39,6 +38,7 @@ import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -114,7 +114,7 @@ public class ClientHelperImpl {
             var context = event.getContext();
             for (var skin : event.getSkins()) {
                 if (event.getPlayerRenderer(skin) instanceof LivingEntityRenderer<?, ?, ?> le) {
-                    listener.onRendererCreated(EntityType.PLAYER, le, new LayerAdderImpl(le), context);
+                    listener.onRendererCreated(EntityTypes.PLAYER, le, new LayerAdderImpl(le), context);
                 }
             }
             for (var type : event.getEntityTypes()) {
@@ -486,7 +486,7 @@ public class ClientHelperImpl {
                 eventListener.accept(new ClientHelper.PictureInPictureEvent() {
                     @Override
                     public <T extends PictureInPictureRenderState> void register(
-                            Class<T> stateClass, Function<MultiBufferSource.BufferSource, PictureInPictureRenderer<T>> factory) {
+                            Class<T> stateClass, Supplier<PictureInPictureRenderer<T>> factory) {
                         event.register(stateClass, factory);
                     }
                 });

@@ -140,7 +140,7 @@ public class RegHelperImpl {
         }
 
         @Override
-        public Kind kind() {
+        public Holder.Kind kind() {
             return registryObject.kind();
         }
 
@@ -173,8 +173,8 @@ public class RegHelperImpl {
         }
 
         @Override
-        public Holder<T> getDelegate() {
-            return registryObject.getDelegate();
+        public Holder<T> asHolder() {
+            return registryObject;
         }
 
         @Override
@@ -182,10 +182,6 @@ public class RegHelperImpl {
             return registryObject.toString();
         }
 
-        @Override
-        public <T1> @Nullable T1 getData(DataMapType<T, T1> type) {
-            return registryObject.getData(type);
-        }
     }
 
     //this might be accessed on multiple threads
