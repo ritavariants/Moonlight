@@ -25,14 +25,14 @@ public abstract class JigsawReplacementProcessorMixin {
     private StructureTemplate.StructureBlockInfo ml$processSpawnBoxes(
             @Nullable StructureTemplate.StructureBlockInfo original,
             LevelReader level,
-            BlockPos offset,
-            BlockPos pos,
-            StructureTemplate.StructureBlockInfo blockInfo,
-            StructureTemplate.StructureBlockInfo relativeBlockInfo,
+            BlockPos targetPosition,
+            BlockPos referencePos,
+            BlockPos templateRelativePos,
+            StructureTemplate.StructureBlockInfo processedBlockInfo,
             StructurePlaceSettings settings) {
         if (original != null && original.state().is(MoonlightRegistry.SPAWN_BOX_BLOCK.get())) {
             if (original.nbt() == null) {
-                Moonlight.LOGGER.warn("Spawn Box block at {} is missing nbt, will not replace", offset);
+                Moonlight.LOGGER.warn("Spawn Box block at {} is missing nbt, will not replace", targetPosition);
                 return original;
             } else {
                 String string = original.nbt().getStringOr("final_state", "minecraft:air");
@@ -41,7 +41,7 @@ public abstract class JigsawReplacementProcessorMixin {
                     BlockStateParser.BlockResult blockResult = BlockStateParser.parseForBlock(level.holderLookup(Registries.BLOCK), string, true);
                     blockState2 = blockResult.blockState();
                 } catch (CommandSyntaxException var11) {
-                    Moonlight.LOGGER.error("Failed to parse spawn box replacement state '{}' at {}: {}", string, offset, var11.getMessage());
+                    Moonlight.LOGGER.error("Failed to parse spawn box replacement state '{}' at {}: {}", string, targetPosition, var11.getMessage());
                     return null;
                 }
                 return blockState2.is(Blocks.STRUCTURE_VOID) ? null : new StructureTemplate.StructureBlockInfo(original.pos(), blockState2, null);
