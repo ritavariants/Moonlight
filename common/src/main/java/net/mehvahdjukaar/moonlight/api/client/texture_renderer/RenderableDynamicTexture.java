@@ -1,6 +1,8 @@
 package net.mehvahdjukaar.moonlight.api.client.texture_renderer;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -19,6 +21,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector4f;
 import org.lwjgl.opengl.GL11;
 
 import java.nio.ByteBuffer;
@@ -50,7 +53,7 @@ public class RenderableDynamicTexture extends AbstractTexture implements Tickabl
         RenderSystem.assertOnRenderThread();
         this.textureLocation = resourceLocation;
         this.drawingFunction = (Consumer<? super RenderableDynamicTexture>) textureDrawingFunction;
-        this.target = new TextureTarget(resourceLocation.toString(), width, height, true);
+        this.target = new TextureTarget(resourceLocation.toString(), width, height, true, GpuFormat.RGBA8_UNORM);
         this.texture = target.getColorTexture();
         this.textureView = target.getColorTextureView();
         this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
@@ -91,7 +94,7 @@ public class RenderableDynamicTexture extends AbstractTexture implements Tickabl
         }
         RenderSystem.assertOnRenderThread();
         RenderSystem.getDevice().createCommandEncoder()
-                .clearColorAndDepthTextures(target.getColorTexture(), 0, target.getDepthTexture(), 1);
+                .clearColorAndDepthTextures(target.getColorTexture(), new Vector4f(0, 0, 0, 0), target.getDepthTexture(), 1);
 
         GpuTextureView oldColor = RenderSystem.outputColorTextureOverride;
         GpuTextureView oldDepth = RenderSystem.outputDepthTextureOverride;
@@ -128,7 +131,7 @@ public class RenderableDynamicTexture extends AbstractTexture implements Tickabl
         GpuTexture color = target.getColorTexture();
         int width = target.width;
         int height = target.height;
-        int pixelSize = color.getFormat().pixelSize();
+        int pixelSize = color.getFormat().blockSize();
         NativeImage image = getPixels();
 
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
@@ -137,7 +140,7 @@ public class RenderableDynamicTexture extends AbstractTexture implements Tickabl
             encoder.copyTextureToBuffer(color, buffer, 0, () -> {
             }, 0);
             awaitGpu(encoder);
-            try (GpuBuffer.MappedView view = encoder.mapBuffer(buffer, true, false)) {
+            try (GpuBufferSlice.MappedView view = buffer.map(true, false)) {
                 ByteBuffer data = view.data();
                 for (int y = 0; y < height; y++) {
                     for (int x = 0; x < width; x++) {

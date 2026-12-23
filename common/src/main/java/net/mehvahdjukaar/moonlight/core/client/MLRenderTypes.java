@@ -1,19 +1,21 @@
 package net.mehvahdjukaar.moonlight.core.client;
 
 import com.google.common.base.Suppliers;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.platform.DestFactor;
-import com.mojang.blaze3d.platform.SourceFactor;
+import com.mojang.blaze3d.platform.BlendFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.mehvahdjukaar.moonlight.core.Moonlight;
 import net.minecraft.client.particle.SingleQuadParticle;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -33,19 +35,21 @@ public class MLRenderTypes {
                     FilterMode.NEAREST, FilterMode.NEAREST, 1, OptionalDouble.empty()));
 
     // paints the texture's shape with the vertex color. Uses the text vertex shader, so POSITION_COLOR_TEX_LIGHTMAP quads
-    public static final RenderPipeline TEXT_ALPHA_COLOR = RenderPipeline.builder(RenderPipelines.TEXT_SNIPPET, RenderPipelines.FOG_SNIPPET)
+    public static final RenderPipeline TEXT_ALPHA_COLOR = RenderPipeline.builder(RenderPipelines.TEXT_SNIPPET)
             .withLocation(Moonlight.res("pipeline/text_alpha_color"))
-            .withVertexShader("core/rendertype_text")
+            .withVertexShader("core/text")
             .withFragmentShader(Moonlight.res("core/text_alpha_color"))
-            .withSampler("Sampler0")
-            .withSampler("Sampler2")
+            .withBindGroupLayout(BindGroupLayouts.FOG)
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .build();
 
     // vanilla particle shaders with additive blending
     public static final RenderPipeline ADDITIVE_PARTICLE = RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
             .withLocation(Moonlight.res("pipeline/additive_particle"))
             .withFragmentShader(Moonlight.res("core/additive_particle"))
-            .withColorTargetState(new ColorTargetState(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE)))
+            .withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE)))
             .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
             .build();
 
