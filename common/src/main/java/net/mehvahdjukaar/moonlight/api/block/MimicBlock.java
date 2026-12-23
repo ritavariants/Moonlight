@@ -23,15 +23,7 @@ import java.util.List;
 public abstract class MimicBlock extends Block {
 
     protected MimicBlock(Properties properties) {
-        super(properties.emissiveRendering(MimicBlock::hasEmissiveRendering));
-    }
-
-    private static boolean hasEmissiveRendering(BlockState state, BlockGetter blockGetter, BlockPos pos) {
-        if (blockGetter.getBlockEntity(pos) instanceof IBlockHolder tile) {
-            BlockState mimic = tile.getHeldBlock();
-            return mimic.emissiveRendering(blockGetter, pos);
-        }
-        return false;
+        super(properties);
     }
 
 

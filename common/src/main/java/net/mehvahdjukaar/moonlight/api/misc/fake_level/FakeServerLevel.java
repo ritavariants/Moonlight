@@ -244,6 +244,10 @@ public class FakeServerLevel extends ServerLevel {
         }
 
         @Override
+        public void setAllowCommands(boolean allowCommands) {
+        }
+
+        @Override
         public void setGameTime(long time) {
         }
 
