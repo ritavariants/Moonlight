@@ -122,7 +122,7 @@ public class MoonlightConfigSelectScreen extends Screen {
             rows.add(new ConfigHolderRow(label, subtitle, configFileIcon(h.getConfigType()), availability.reason(),
                     () -> {
                         Screen s = ClientHelper.makeConfigScreen(h, this, background);
-                        if (s != null) this.minecraft.setScreen(s);
+                        if (s != null) this.minecraft.gui.setScreen(s);
                     }));
         }
         this.list.setRows(rows);
@@ -131,7 +131,7 @@ public class MoonlightConfigSelectScreen extends Screen {
         MediaButton.addAuthorMediaButtons(this, this::addRenderableWidget,
                 this.width / 2, this.height - 28, 22, modId, this::onClose);
         this.addRenderableWidget(new GearButton(8, this.height - 28, 20,
-                b -> this.minecraft.setScreen(ModsTilesScreen.openHubFrom(this, background))));
+                b -> this.minecraft.gui.setScreen(ModsTilesScreen.openHubFrom(this, background))));
     }
 
     @Nullable
@@ -153,7 +153,7 @@ public class MoonlightConfigSelectScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(parent);
+        this.minecraft.gui.setScreen(parent);
     }
 
     @Override

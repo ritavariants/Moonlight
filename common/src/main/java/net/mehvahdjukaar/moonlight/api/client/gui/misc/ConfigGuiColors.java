@@ -2,6 +2,7 @@ package net.mehvahdjukaar.moonlight.api.client.gui.misc;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
 
@@ -11,7 +12,7 @@ import java.util.Objects;
 public final class ConfigGuiColors {
 
     public static int chat(ChatFormatting color) {
-        return ARGB.opaque(Objects.requireNonNull(color.getColor()));
+        return ARGB.opaque(Objects.requireNonNull(TextColor.fromLegacyFormat(color)).getValue());
     }
 
     public static final int PANEL_BG = 0xFF101010; // popups, description bands

@@ -79,7 +79,7 @@ public class MoonlightConfigScreen extends ConfigPageScreen {
 
     @Override
     public void openCategory(ConfigCategory cat) {
-        this.minecraft.setScreen(new MoonlightConfigScreen(cat, this, session, background));
+        this.minecraft.gui.setScreen(new MoonlightConfigScreen(cat, this, session, background));
     }
 
     @Override
@@ -124,7 +124,7 @@ public class MoonlightConfigScreen extends ConfigPageScreen {
         BreadcrumbWidget breadcrumb = new BreadcrumbWidget(SIDE_MARGIN, CRUMB_Y, trailRight - SIDE_MARGIN, this.font.lineHeight,
                 this.font, crumbs, target -> {
             if (target != this){
-                this.minecraft.setScreen(target);
+                this.minecraft.gui.setScreen(target);
             }
         });
         this.addRenderableWidget(breadcrumb);
@@ -152,7 +152,7 @@ public class MoonlightConfigScreen extends ConfigPageScreen {
                     .bounds(this.width / 2 + 4, y, bw, 20).build());
         }
         this.addRenderableWidget(new GearButton(8, y, 20,
-                b -> this.minecraft.setScreen(ModsTilesScreen.openHubFrom(this, background))));
+                b -> this.minecraft.gui.setScreen(ModsTilesScreen.openHubFrom(this, background))));
         refreshSave();
     }
 
@@ -161,13 +161,13 @@ public class MoonlightConfigScreen extends ConfigPageScreen {
     }
 
     private void confirmResetAll() {
-        this.minecraft.setScreen(new ConfirmScreen(confirmed -> {
+        this.minecraft.gui.setScreen(new ConfirmScreen(confirmed -> {
             if (confirmed) {
                 stageAllDefaults(this.category);
                 session.apply();
                 session.clearPending();
             }
-            this.minecraft.setScreen(this); // re-inits, so rows re-read the (now saved) values
+            this.minecraft.gui.setScreen(this); // re-inits, so rows re-read the (now saved) values
         }, Component.translatable("gui.moonlight.config.reset_all.title"),
                 Component.translatable("gui.moonlight.config.reset_all.message")));
     }
@@ -259,9 +259,9 @@ public class MoonlightConfigScreen extends ConfigPageScreen {
     @Override
     public void onClose() {
         if (isRoot() && session.unsavedCount() > 0) {
-            this.minecraft.setScreen(new ConfirmScreen(discard -> {
+            this.minecraft.gui.setScreen(new ConfirmScreen(discard -> {
                 if (discard) leaveConfig();
-                else this.minecraft.setScreen(this);
+                else this.minecraft.gui.setScreen(this);
             },
                     Component.translatable("gui.moonlight.config.discard.title"),
                     Component.translatable("gui.moonlight.config.discard.message", session.unsavedCount()),
@@ -269,7 +269,7 @@ public class MoonlightConfigScreen extends ConfigPageScreen {
             return;
         }
         if (isRoot()) leaveConfig();
-        else this.minecraft.setScreen(parentPage);
+        else this.minecraft.gui.setScreen(parentPage);
     }
 
     private void leaveConfig() {
@@ -277,10 +277,10 @@ public class MoonlightConfigScreen extends ConfigPageScreen {
         if (reload != ConfigReloadType.NONE) {
             Component message = Component.translatable(reload == ConfigReloadType.GAME_RESTART
                     ? "gui.moonlight.config.reload_needed.game" : "gui.moonlight.config.reload_needed.world");
-            this.minecraft.getToastManager().addToast(SystemToast.multiline(this.minecraft, RELOAD_TOAST_ID,
-                    Component.translatable("gui.moonlight.config.reload_needed.title"), message));
+            SystemToast.addOrUpdate(this.minecraft.gui.toastManager(), RELOAD_TOAST_ID,
+                    Component.translatable("gui.moonlight.config.reload_needed.title"), message);
         }
-        this.minecraft.setScreen(session.returnScreen());
+        this.minecraft.gui.setScreen(session.returnScreen());
     }
 
     @Override

@@ -9,7 +9,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.core.component.DataComponents;
 import net.mehvahdjukaar.moonlight.api.util.Utils;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -93,7 +93,7 @@ public class ItemCarouselWidget extends AbstractWidget {
         for (Map.Entry<ResourceKey<Item>, Item> e : BuiltInRegistries.ITEM.entrySet()) {
             if (!e.getKey().identifier().getNamespace().equals(modId)) continue;
             Item item = e.getValue();
-            if (!item.isEnabled(features) || !I18n.exists(item.getDescriptionId())) continue;
+            if (!item.isEnabled(features) || !Language.getInstance().has(item.getDescriptionId())) continue;
             ItemStack stack = Utils.displayStack(item);
             if (stack.isEmpty() || hasNoModel(stack)) continue;
             found.add(stack);
