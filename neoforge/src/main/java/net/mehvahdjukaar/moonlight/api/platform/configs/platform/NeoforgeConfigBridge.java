@@ -13,7 +13,7 @@ import net.mehvahdjukaar.moonlight.api.util.TextHelper;
 import net.mehvahdjukaar.moonlight.core.Moonlight;
 import net.mehvahdjukaar.moonlight.core.client.config.MoonlightConfigSelectScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.neoforged.fml.ModContainer;
 import net.minecraft.resources.Identifier;
@@ -129,7 +129,7 @@ public final class NeoforgeConfigBridge {
     private static Component nameFor(String modId, ModConfig mc) {
         String fileKey = mc.getFileName().replaceAll("[^a-zA-Z0-9]+", ".").replaceFirst("^\\.", "").replaceFirst("\\.$", "").toLowerCase(Locale.ROOT);
         String sectionTitleKey = modId + ".configuration.section." + fileKey + ".title";
-        String key = I18n.exists(sectionTitleKey) ? sectionTitleKey : "neoforge.configuration.uitext.title." + modConfigTypeName(mc);
+        String key = Language.getInstance().has(sectionTitleKey) ? sectionTitleKey : "neoforge.configuration.uitext.title." + modConfigTypeName(mc);
         return Component.translatable(key, PlatHelper.getModName(modId));
     }
 
@@ -296,7 +296,7 @@ public final class NeoforgeConfigBridge {
     private static Component description(String translationKey, @Nullable String comment) {
         String tooltipKey = translationKey + ".tooltip";
         boolean hasComment = comment != null && !comment.isBlank();
-        if (!hasComment && !I18n.exists(tooltipKey)) return null;
+        if (!hasComment && !Language.getInstance().has(tooltipKey)) return null;
         return Component.translatableWithFallback(tooltipKey, comment);
     }
 
