@@ -17,7 +17,9 @@
     "ModelPartMixin",
     "PartDefinitionMixin",
     "PlayerItemInHandLayerMixin",
-    "ThirdPersonRendererMixin"
+    "ThirdPersonRendererMixin",
+    "LightingMixin",
+    "accessor.LightingAccessor"
   ],
   "mixins": [
     "BeeGoalMixin",

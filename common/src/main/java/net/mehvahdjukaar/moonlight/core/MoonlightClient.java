@@ -15,6 +15,7 @@ import net.mehvahdjukaar.moonlight.core.client.MoonlightHubInfo;
 import net.mehvahdjukaar.moonlight.core.client.OurModsList;
 import net.mehvahdjukaar.moonlight.core.client.SpawnBoxBlockEntityRenderer;
 import net.mehvahdjukaar.moonlight.core.client.SpecialModelsFolder;
+import net.mehvahdjukaar.moonlight.core.mixins.accessor.LightingAccessor;
 import net.mehvahdjukaar.moonlight.core.pack.DynamicResourcesInternals;
 import net.mehvahdjukaar.moonlight.core.pack.MergedDynamicClientResourcesProvider;
 import net.minecraft.ChatFormatting;
@@ -36,6 +37,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 import java.util.Collection;
 import java.util.List;
@@ -198,38 +200,41 @@ public class MoonlightClient {
     public static final Vector3f NEW_L_0 = new Vector3f(0.2f, 7 / 9f, -0.6f).normalize();
     public static final Vector3f NEW_L_1 = new Vector3f(-0.2f, 7 / 9f, 0.6f).normalize();
 
-    private static Vector3f @Nullable [] vanillaDiffuseLights = null;
+    // Vanilla 26.2 defaults from Lighting: DIFFUSE_LIGHT_0 / DIFFUSE_LIGHT_1
+    private static final Vector3fc VANILLA_L0 = new Vector3f(0.2F, 1.0F, -0.7F).normalize();
+    private static final Vector3fc VANILLA_L1 = new Vector3f(-0.2F, 1.0F, 0.7F).normalize();
 
-    // the level entries are plain statics but the gui item ones are baked into the lighting ubo, so those get pushed again
+    public static boolean isShadeFixLevelActive() {
+        return fixShade != ClientConfigs.ShadeFix.FALSE;
+    }
+
+    // The level entry is a plain UBO entry and the gui item ones are baked at construction time,
+    // so every affected entry gets pushed again here instead of mutating Lighting's static fields
+    // (which are final in 26.2 and cannot be assigned from an accessor on Java 25).
     public static void applyShadeFix(ClientConfigs.ShadeFix fix) {
-        Lighting lighting = Minecraft.getInstance().gameRenderer.getLighting();
-        if (vanillaDiffuseLights == null) {
-            vanillaDiffuseLights = new Vector3f[]{Lighting.DIFFUSE_LIGHT_0, Lighting.DIFFUSE_LIGHT_1,
-                    Lighting.NETHER_DIFFUSE_LIGHT_0, Lighting.NETHER_DIFFUSE_LIGHT_1};
-        }
-
-        boolean fixLevel = fix != ClientConfigs.ShadeFix.FALSE;
-        Lighting.DIFFUSE_LIGHT_0 = fixLevel ? NEW_L_0 : vanillaDiffuseLights[0];
-        Lighting.DIFFUSE_LIGHT_1 = fixLevel ? NEW_L_1 : vanillaDiffuseLights[1];
-        Lighting.NETHER_DIFFUSE_LIGHT_0 = fixLevel ? NEW_L_0 : vanillaDiffuseLights[2];
-        Lighting.NETHER_DIFFUSE_LIGHT_1 = fixLevel ? NEW_L_1 : vanillaDiffuseLights[3];
+        Lighting lighting = Minecraft.getInstance().gameRenderer.lighting();
+        fixShade = fix;
 
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null) {
-            lighting.updateLevel(level.dimensionType().cardinalLightType());
+            if (fix != ClientConfigs.ShadeFix.FALSE) {
+                ((LightingAccessor) lighting).moonlight$updateBuffer(Lighting.Entry.LEVEL, NEW_L_0, NEW_L_1);
+            } else {
+                lighting.updateLevel(level.dimensionType().cardinalLightType());
+            }
         }
 
-        Vector3f gui0 = fix == ClientConfigs.ShadeFix.TRUE ? NEW_L_0 : vanillaDiffuseLights[0];
-        Vector3f gui1 = fix == ClientConfigs.ShadeFix.TRUE ? NEW_L_1 : vanillaDiffuseLights[1];
+        Vector3fc gui0 = fix == ClientConfigs.ShadeFix.TRUE ? NEW_L_0 : VANILLA_L0;
+        Vector3fc gui1 = fix == ClientConfigs.ShadeFix.TRUE ? NEW_L_1 : VANILLA_L1;
         // same poses Lighting's constructor uses
         Matrix4f flatPose = new Matrix4f().rotationY(-(float) Math.PI / 8F).rotateX(2.3561945F);
-        lighting.updateBuffer(Lighting.Entry.ITEMS_FLAT,
+        ((LightingAccessor) lighting).moonlight$updateBuffer(Lighting.Entry.ITEMS_FLAT,
                 flatPose.transformDirection(gui0, new Vector3f()),
                 flatPose.transformDirection(gui1, new Vector3f()));
         Matrix4f item3DPose = new Matrix4f().scaling(1.0F, -1.0F, 1.0F)
                 .rotateYXZ(1.0821041F, 3.2375858F, 0.0F)
                 .rotateYXZ(-(float) Math.PI / 8F, 2.3561945F, 0.0F);
-        lighting.updateBuffer(Lighting.Entry.ITEMS_3D,
+        ((LightingAccessor) lighting).moonlight$updateBuffer(Lighting.Entry.ITEMS_3D,
                 item3DPose.transformDirection(gui0, new Vector3f()),
                 item3DPose.transformDirection(gui1, new Vector3f()));
     }
