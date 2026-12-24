@@ -26,7 +26,13 @@ import java.util.function.Consumer;
 
 public abstract class DynamicResourcesProvider implements SimplePackProvider {
 
-    private static final ExecutorService EXECUTOR_SERVICE = Executors.newCachedThreadPool();
+    // (DEEPSEEK) FIX: the pool is never shut down; non-daemon cached-pool workers keep the JVM alive for their
+    // keep-alive window after the client exits, which triggers the client shutdown watchdog. Use daemon threads.
+    private static final ExecutorService EXECUTOR_SERVICE = Executors.newCachedThreadPool(r -> {
+        Thread t = new Thread(r, "Moonlight Dynamic Resources");
+        t.setDaemon(true);
+        return t;
+    });
 
     private final Identifier name;
     private final PackLocationInfo locationInfo;
